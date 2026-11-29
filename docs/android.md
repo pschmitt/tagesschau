@@ -96,9 +96,10 @@ phone's speaker when a Bluetooth device or headphones disconnect; off pauses it.
 When an edition that auto-play started is over:
 
 - "Am Ende stoppen" (off by default) stops the player, so the media
-  notification and the car's media display go away.
-- "Am Ende trennen" (off by default) disconnects the device that started it.
-  Android has no public API for this, so it needs Shizuku. Without it (not
+  notification and the car's media display go away, and closes the app's
+  window.
+- "Am Ende trennen" (off by default) disconnects the device that started it,
+  and stops the player as above. Android has no public API for this, so it needs Shizuku. Without it (not
   running, or no access for the app) the switch is greyed out. A reconnect of
   that device within 30 minutes does not start playback again.
 

@@ -197,6 +197,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Bluetooth auto-play stopped the player at the end of the edition: close, rather than
+        // show an empty player (or load and auto-play the next edition).
+        lifecycleScope.launch { BluetoothSession.closed.collect { finishAndRemoveTask() } }
         if (
             Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=

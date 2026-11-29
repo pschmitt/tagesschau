@@ -110,6 +110,7 @@ class PlaybackService : MediaSessionService() {
                         ServiceCompat.STOP_FOREGROUND_REMOVE,
                     )
                     stopSelf()
+                    BluetoothSession.closed.tryEmit(Unit)
                 }
             }
         )

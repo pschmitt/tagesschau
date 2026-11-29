@@ -9,10 +9,12 @@ import androidx.media3.common.Player
 
 /**
  * What happens when an edition that Bluetooth auto-play started comes to its end: stop the player
- * and/or disconnect the device that started it (both settings, off by default). Only when at least
- * [MIN_LEFT_MS] were left to play once playback ran: an edition that "resume" picks up a few
- * seconds before its end should not drop the car's connection right away. Das Erste live and the
- * edition on air have no end, so nothing happens there.
+ * and/or disconnect the device that started it (both settings, off by default). Disconnecting stops
+ * the player as well, and stopping closes the app's window ([closed]), so no emptied player stays
+ * on screen and nothing starts playing it again. Only when at least [MIN_LEFT_MS] were left to play
+ * once playback ran: an edition that "resume" picks up a few seconds before its end should not drop
+ * the car's connection right away. Das Erste live and the edition on air have no end, so nothing
+ * happens there.
  */
 object BluetoothSession {
     private const val TAG = "BluetoothSession"
@@ -25,6 +27,9 @@ object BluetoothSession {
     private const val KEY_QUIET = "quiet_until_"
 
     private data class Device(val address: String, val name: String, val at: Long)
+
+    /** Emits when the end stopped the player: open activities close themselves. */
+    val closed = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     @Volatile private var pending: Device? = null
     @Volatile private var armed: Device? = null
@@ -93,7 +98,8 @@ object BluetoothSession {
         val device = armed ?: return
         armed = null
         val settings = Settings(context)
-        if (settings.bluetoothStopAtEnd) {
+        // Disconnecting without stopping would leave the edition loaded on the phone's speaker.
+        if (settings.bluetoothStopAtEnd || settings.bluetoothDisconnectAtEnd) {
             Log.i(TAG, "edition over: stopping the player")
             stop()
         }
