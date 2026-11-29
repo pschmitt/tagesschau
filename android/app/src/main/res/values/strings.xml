@@ -145,6 +145,8 @@
     <string name="page_server_help">Address of the tagesschau server</string>
     <string name="page_advanced_help">Bluetooth autoplay, Tasker</string>
     <string name="page_about_help">Version, updates, Shizuku</string>
+    <string name="send_error_reports">Send crash reports</string>
+    <string name="send_error_reports_help">Share redacted crash details to help fix problems</string>
     <string name="prefer_live_help">If an edition is on air, it plays from its start instead of the latest finished one.</string>
     <string name="leave_mode_help">What happens when you leave the app during playback.</string>
     <string name="retention">Keep downloads</string>

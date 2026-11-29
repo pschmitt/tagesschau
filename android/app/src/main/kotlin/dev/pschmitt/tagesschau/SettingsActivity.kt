@@ -102,6 +102,7 @@ private fun SettingsScreen(activity: SettingsActivity) {
     val scope = rememberCoroutineScope()
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
+    var sendErrorReports by remember { mutableStateOf(settings.sendErrorReports) }
 
     fun checkForUpdate() {
         if (updateState is UpdateState.Checking || updateState is UpdateState.Downloading) return
@@ -962,6 +963,23 @@ private fun SettingsScreen(activity: SettingsActivity) {
                                 (updateState as? UpdateState.Available)?.let {
                                     installUpdate(it.update)
                                 }
+                            },
+                            colors = itemColors,
+                        )
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.send_error_reports)) },
+                            supportingContent = {
+                                Text(stringResource(R.string.send_error_reports_help))
+                            },
+                            trailingContent = {
+                                Switch(
+                                    checked = sendErrorReports,
+                                    onCheckedChange = { enabled ->
+                                        sendErrorReports = enabled
+                                        settings.sendErrorReports = enabled
+                                        SentryReporting.apply(activity, enabled)
+                                    },
+                                )
                             },
                             colors = itemColors,
                         )

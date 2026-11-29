@@ -1,0 +1,26 @@
+name: Android versioned release
+
+on:
+  push:
+    tags:
+      - v*
+      - '*.*.*'
+
+jobs:
+  release:
+    uses: pschmitt/ci-workflows/.github/workflows/release.yaml@main
+    with:
+      app-display-name: tagesschau
+      application-id: dev.pschmitt.tagesschau
+      artifact-label: tagesschau-android
+      project-directory: android
+      enable-release-signing: true
+      release-apk-paths: app/build/outputs/apk/release/app-release.apk
+      verify-git-revision: false
+      compute-version-name: true
+    secrets: inherit
+    permissions:
+      contents: write
+      actions: write
+      id-token: write
+      attestations: write

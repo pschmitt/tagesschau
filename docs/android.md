@@ -135,6 +135,7 @@ with each download, so they work offline too.
 | Download-Qualität | 720p | 1080p, 720p or 540p |
 | Downloads behalten | 2 Tage | 1 day to 1 week |
 | Server | `https://tagesschau.brkn.lol` | The tagesschau server to use |
+| Fehlerberichte senden | on | Optional crash reports; turn this off in Settings → About to stop sending them. See the [Android privacy policy](../android/PRIVACY.md). |
 
 ## Tasker
 

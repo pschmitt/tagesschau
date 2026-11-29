@@ -6,6 +6,9 @@ edition on air from its start, and downloads for offline listening.
 See [docs/android.md](../docs/android.md) for the player, downloads, settings,
 Tasker and self-updates.
 
+Crash reporting is optional and can be disabled in Settings → About. See the
+[Android app privacy policy](PRIVACY.md) for what is sent.
+
 ## Install
 
 Download `tagesschau-android-latest-app-release.apk` from the

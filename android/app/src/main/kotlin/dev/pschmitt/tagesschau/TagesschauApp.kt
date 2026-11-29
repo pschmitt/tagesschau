@@ -7,6 +7,7 @@ import android.app.NotificationManager
 class TagesschauApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        SentryReporting.apply(this, Settings(this).sendErrorReports)
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(
                 NotificationChannel(

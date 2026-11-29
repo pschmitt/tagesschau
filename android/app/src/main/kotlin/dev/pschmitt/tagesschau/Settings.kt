@@ -66,6 +66,11 @@ class Settings(context: Context) {
         get() = prefs.getString(KEY_SERVER, null)?.trimEnd('/') ?: DEFAULT_SERVER
         set(value) = prefs.edit { putString(KEY_SERVER, value.trim().trimEnd('/')) }
 
+    /** Allow redacted crash reports to be sent to the developer's Sentry project. */
+    var sendErrorReports: Boolean
+        get() = prefs.getBoolean(KEY_SEND_ERROR_REPORTS, true)
+        set(value) = prefs.edit { putBoolean(KEY_SEND_ERROR_REPORTS, value) }
+
     /** Downloads of editions older than this are deleted. */
     var retentionHours: Int
         get() = prefs.getInt(KEY_RETENTION, DEFAULT_RETENTION_HOURS)
@@ -208,6 +213,7 @@ class Settings(context: Context) {
         const val DEFAULT_SERVER = "https://tagesschau.brkn.lol"
         const val DEFAULT_RETENTION_HOURS = 48
         private const val KEY_SERVER = "server_url"
+        const val KEY_SEND_ERROR_REPORTS = "send_error_reports"
         private const val KEY_RETENTION = "retention_hours"
         private const val KEY_PREFER_LIVE = "prefer_live"
         private const val KEY_LEAVE = "leave_mode"

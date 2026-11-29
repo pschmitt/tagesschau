@@ -145,6 +145,8 @@
     <string name="page_server_help">Adresse du serveur tagesschau</string>
     <string name="page_advanced_help">Lecture automatique Bluetooth, Tasker</string>
     <string name="page_about_help">Version, mises à jour, Shizuku</string>
+    <string name="send_error_reports">Envoyer les rapports de plantage</string>
+    <string name="send_error_reports_help">Partager des détails expurgés pour aider à corriger les problèmes</string>
     <string name="prefer_live_help">Si une édition est en cours, elle est lue depuis son début plutôt que la dernière terminée.</string>
     <string name="leave_mode_help">Ce qui se passe lorsque vous quittez l\'application pendant la lecture.</string>
     <string name="retention">Conserver les téléchargements</string>

@@ -6,10 +6,14 @@ androidx-compose-material3 = "1.5.0"
 androidx-core = "1.19.1"
 androidx-lifecycle = "2.11.1"
 androidx-work = "2.12.0"
+androidx-test = "1.7.0"
+androidx-test-ext-junit = "1.3.0"
 hiddenapibypass = "6.2"
 junit = "4.13.2"
 kotlin = "2.4.21"
 media3 = "1.11.1"
+sentry = "8.64.0"
+sentry-gradle-plugin = "6.26.0"
 # Silent self-update through Shizuku, as in stricknani.
 shizuku = "13.1.5"
 
@@ -31,11 +35,15 @@ media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "medi
 media3-cast = { group = "androidx.media3", name = "media3-cast", version.ref = "media3" }
 media3-datasource = { group = "androidx.media3", name = "media3-datasource", version.ref = "media3" }
 media3-database = { group = "androidx.media3", name = "media3-database", version.ref = "media3" }
+sentry-android = { group = "io.sentry", name = "sentry-android", version.ref = "sentry" }
 hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapibypass", version.ref = "hiddenapibypass" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-test-ext-junit" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidx-test" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-plugin" }
 kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+sentry = { id = "io.sentry.android.gradle", version.ref = "sentry-gradle-plugin" }

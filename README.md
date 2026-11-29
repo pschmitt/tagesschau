@@ -36,7 +36,8 @@ plays from ARD's servers.
   from Das Erste's two-hour live window; `/live` opens Das Erste live.
 - **NixOS module**: `services.tagesschau`, with a hardened systemd unit.
 - **Android app**: a native player with picture-in-picture, downloads, a Tasker
-  plugin and self-updates; see [docs/android.md](docs/android.md).
+  plugin, self-updates, and optional redacted crash reports; see
+  [docs/android.md](docs/android.md).
 
 This project is not affiliated with the ARD, ARD-aktuell or tagesschau.de. The
 logo and the screenshots show ARD material; the logo is loaded from ARD's own

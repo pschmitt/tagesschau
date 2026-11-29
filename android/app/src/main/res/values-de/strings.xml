@@ -145,6 +145,8 @@
     <string name="page_server_help">Adresse des tagesschau-Servers</string>
     <string name="page_advanced_help">Bluetooth-Auto-Play, Tasker</string>
     <string name="page_about_help">Version, Updates, Shizuku</string>
+    <string name="send_error_reports">Fehlerberichte senden</string>
+    <string name="send_error_reports_help">Reduzierte Absturzdaten teilen, damit Probleme behoben werden können</string>
     <string name="prefer_live_help">Läuft eine Ausgabe, spielt sie ab ihrem Beginn statt der neuesten fertigen.</string>
     <string name="leave_mode_help">Was passiert, wenn du während der Wiedergabe die App verlässt.</string>
     <string name="retention">Downloads behalten</string>

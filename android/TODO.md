@@ -1,5 +1,16 @@
 # TODO
 
+## TSA-5: optional, privacy-scrubbed crash reporting
+
+- [x] Create the tagesschau Android project in the `brknlol` Sentry team.
+- [x] Add a persistent About setting to turn reporting off; initialize only while enabled.
+- [x] Strip exception text, request/user context, and device identifiers before send.
+- [x] Document data handling in the Android privacy policy, README, and settings guide.
+- [x] Verify remote tests, lint, debug and release builds; set patch version 0.1.1.
+- [ ] Confirm main CI and Sentry mapping upload, then publish the 0.1.1 release.
+
+Status: in progress (2026-11-29).
+
 ## TSA-1: First version of the Android app
 
 - [x] List of editions (server `/episodes.json`), grouped by day, edition on air first
