@@ -3,7 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://nixbot.brkn.lol/repos/github/pschmitt/tagesschau"><img src="https://nixbot.brkn.lol/repos/github/pschmitt/tagesschau/badge.svg?branch=main" alt="nixbot"></a>
   <a href="https://build.brkn.lol/badge/tagesschau"><img src="https://build.brkn.lol/badge/tagesschau.svg" alt="circus"></a>
 </p>
 
