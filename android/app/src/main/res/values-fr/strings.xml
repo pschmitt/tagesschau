@@ -123,6 +123,8 @@
     <string name="subtitles_off">Sous-titres désactivés</string>
     <string name="auto_next">Lire ensuite l\'édition suivante</string>
     <string name="auto_next_help">Sinon, la lecture s\'arrête à la fin de l\'édition.</string>
+    <string name="keep_screen_on">Garder l\'écran allumé en plein écran</string>
+    <string name="keep_screen_on_help">Tant qu\'une vidéo est lue en plein écran, l\'écran ne se met pas en veille.</string>
     <string name="auto_download">Télécharger automatiquement</string>
     <string name="auto_download_help">Télécharge toutes les éditions de la période de conservation, aussi en arrière-plan.</string>
     <string name="auto_off">Désactivé</string>

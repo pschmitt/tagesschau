@@ -129,6 +129,7 @@ with each download, so they work offline too.
 | Schrift der Uhr | Barlow Condensed | Font of the times (big clock, edition list, player): Barlow Condensed, IBM Plex Mono or the text font (Fira Sans) |
 | Untertitel | off | Subtitles by default, where an edition has them; the CC button in the player switches them for the session |
 | Danach die nächste Ausgabe abspielen | off | Continue with the next edition, or stop after one |
+| Bildschirm im Vollbild anlassen | on | The display stays on while a video plays in fullscreen (also after Bluetooth auto-play) |
 | Beim Verlassen des Players | Bild-im-Bild | Picture-in-picture, audio only, or stop |
 | Automatisch herunterladen | Nur im WLAN | Off, Wi-Fi only, or always |
 | Nur beim Laden | off | Start automatic downloads only while the phone charges |

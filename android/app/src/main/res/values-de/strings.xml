@@ -123,6 +123,8 @@
     <string name="subtitles_off">Untertitel aus</string>
     <string name="auto_next">Danach die nächste Ausgabe abspielen</string>
     <string name="auto_next_help">Sonst hält die Wiedergabe nach der Ausgabe an.</string>
+    <string name="keep_screen_on">Bildschirm im Vollbild anlassen</string>
+    <string name="keep_screen_on_help">Solange ein Video im Vollbild läuft, schaltet sich das Display nicht ab.</string>
     <string name="auto_download">Automatisch herunterladen</string>
     <string name="auto_download_help">Lädt alle Ausgaben innerhalb der Aufbewahrungszeit, auch im Hintergrund.</string>
     <string name="auto_off">Aus</string>

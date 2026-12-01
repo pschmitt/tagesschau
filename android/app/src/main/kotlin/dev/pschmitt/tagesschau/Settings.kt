@@ -106,6 +106,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(KEY_SUBTITLES, false)
         set(value) = prefs.edit { putBoolean(KEY_SUBTITLES, value) }
 
+    /** Fullscreen playback keeps the display awake (else it sleeps after the usual timeout). */
+    var keepScreenOn: Boolean
+        get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true)
+        set(value) = prefs.edit { putBoolean(KEY_KEEP_SCREEN_ON, value) }
+
     var autoNext: Boolean
         get() = prefs.getBoolean(KEY_AUTO_NEXT, false)
         set(value) = prefs.edit { putBoolean(KEY_AUTO_NEXT, value) }
@@ -231,6 +236,7 @@ class Settings(context: Context) {
         private const val KEY_BT_VOLUME_LEVEL = "bluetooth_volume_level"
         private const val KEY_AUTOPLAY = "auto_play"
         const val KEY_AUTO_NEXT = "auto_next"
+        const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_SUBTITLES = "subtitles"
         const val KEY_CLOCK = "clock_format"
         const val KEY_TIME_FONT = "time_font"

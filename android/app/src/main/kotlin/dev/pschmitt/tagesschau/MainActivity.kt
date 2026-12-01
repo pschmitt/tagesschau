@@ -14,6 +14,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -253,7 +254,6 @@ class MainActivity : ComponentActivity() {
                     object : Player.Listener {
                         override fun onIsPlayingChanged(isPlaying: Boolean) {
                             updatePipParams()
-                            playerView.keepScreenOn = isPlaying
                             maybeEnterPip()
                         }
                     }
@@ -308,6 +308,12 @@ class MainActivity : ComponentActivity() {
         requestedOrientation =
             if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+
+    /** Keeps the display awake (fullscreen playback, e.g. after Bluetooth auto-play). */
+    fun keepScreenOn(on: Boolean) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     /** Hides the system bars while the picture fills the screen. */
@@ -398,6 +404,12 @@ private fun MainScreen(activity: MainActivity) {
     LaunchedEffect(bigPicture) { activity.immersive(bigPicture && !activity.inPip) }
 
     val st = rememberPlayState(activity, activity.controller)
+    // Only fullscreen keeps the screen on, and only while it plays: the state is polled, so it
+    // also holds when playback was already running before this screen connected.
+    val keepAwake = bigPicture && !activity.inPip && st.playing
+    LaunchedEffect(keepAwake) {
+        activity.keepScreenOn(keepAwake && Settings(activity).keepScreenOn)
+    }
     if (bigPicture) {
         if (activity.fullscreen) BackHandler { activity.setFullscreenMode(false) }
         VideoPlayer(activity, st, overlay = true, modifier = Modifier.fillMaxSize())

@@ -148,6 +148,7 @@ private fun SettingsScreen(activity: SettingsActivity) {
     var leaveMode by remember { mutableStateOf(settings.leaveMode) }
     var retention by remember { mutableStateOf(settings.retentionHours) }
     var autoNext by remember { mutableStateOf(settings.autoNext) }
+    var keepScreenOn by remember { mutableStateOf(settings.keepScreenOn) }
     var subtitles by remember { mutableStateOf(settings.subtitles) }
     var clockFormat by remember { mutableStateOf(settings.clockFormat) }
     var timeFont by remember { mutableStateOf(settings.timeFont) }
@@ -403,6 +404,25 @@ private fun SettingsScreen(activity: SettingsActivity) {
                                     {
                                         autoNext = it
                                         settings.autoNext = it
+                                    },
+                                )
+                            },
+                            colors = itemColors,
+                        )
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.keep_screen_on)) },
+                            supportingContent = {
+                                Text(stringResource(R.string.keep_screen_on_help))
+                            },
+                            leadingContent = {
+                                Icon(painterResource(R.drawable.ic_ctl_full), null)
+                            },
+                            trailingContent = {
+                                Switch(
+                                    keepScreenOn,
+                                    {
+                                        keepScreenOn = it
+                                        settings.keepScreenOn = it
                                     },
                                 )
                             },
