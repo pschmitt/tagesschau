@@ -11,7 +11,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -29,9 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +47,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,6 +84,8 @@ private enum class Page(val title: Int) {
     ADVANCED(R.string.section_advanced),
     ABOUT(R.string.section_about),
 }
+
+private val QUALITIES = listOf("webxxl" to "1080p", "webxl" to "720p", "webm" to "540p")
 
 private val RETENTION =
     listOf(
@@ -299,10 +298,12 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             options = PlayTarget.entries,
                             selected = playTarget,
                             label = {
-                                when (it) {
-                                    PlayTarget.TAGESSCHAU -> R.string.play_target_tagesschau
-                                    PlayTarget.CHANNEL -> R.string.play_target_channel
-                                }
+                                stringResource(
+                                    when (it) {
+                                        PlayTarget.TAGESSCHAU -> R.string.play_target_tagesschau
+                                        PlayTarget.CHANNEL -> R.string.play_target_channel
+                                    }
+                                )
                             },
                             colors = itemColors,
                         ) {
@@ -316,12 +317,14 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             options = AutoPlay.entries,
                             selected = autoPlay,
                             label = {
-                                when (it) {
-                                    AutoPlay.VIDEO_SOUND -> R.string.auto_play_both
-                                    AutoPlay.VIDEO_ONLY -> R.string.auto_play_video
-                                    AutoPlay.SOUND_ONLY -> R.string.auto_play_sound
-                                    AutoPlay.NONE -> R.string.auto_play_none
-                                }
+                                stringResource(
+                                    when (it) {
+                                        AutoPlay.VIDEO_SOUND -> R.string.auto_play_both
+                                        AutoPlay.VIDEO_ONLY -> R.string.auto_play_video
+                                        AutoPlay.SOUND_ONLY -> R.string.auto_play_sound
+                                        AutoPlay.NONE -> R.string.auto_play_none
+                                    }
+                                )
                             },
                             colors = itemColors,
                         ) {
@@ -403,11 +406,13 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             options = LeaveMode.entries,
                             selected = leaveMode,
                             label = {
-                                when (it) {
-                                    LeaveMode.PIP -> R.string.leave_pip
-                                    LeaveMode.AUDIO -> R.string.leave_audio
-                                    LeaveMode.STOP -> R.string.leave_stop
-                                }
+                                stringResource(
+                                    when (it) {
+                                        LeaveMode.PIP -> R.string.leave_pip
+                                        LeaveMode.AUDIO -> R.string.leave_audio
+                                        LeaveMode.STOP -> R.string.leave_stop
+                                    }
+                                )
                             },
                             colors = itemColors,
                         ) {
@@ -416,39 +421,26 @@ private fun SettingsScreen(activity: SettingsActivity) {
                         }
                     }
                     Page.DOWNLOADS -> {
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.auto_download)) },
-                            supportingContent = {
-                                Text(stringResource(R.string.auto_download_help))
-                            },
-                            leadingContent = {
-                                Icon(painterResource(R.drawable.ic_download), null)
+                        ChoiceRow(
+                            title = R.string.auto_download,
+                            help = R.string.auto_download_help,
+                            icon = R.drawable.ic_download,
+                            options = AutoDownload.entries,
+                            selected = autoDownload,
+                            label = {
+                                stringResource(
+                                    when (it) {
+                                        AutoDownload.OFF -> R.string.auto_off
+                                        AutoDownload.WIFI -> R.string.auto_wifi
+                                        AutoDownload.ALWAYS -> R.string.auto_always
+                                    }
+                                )
                             },
                             colors = itemColors,
-                        )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 8.dp)
                         ) {
-                            val modes =
-                                listOf(
-                                    AutoDownload.OFF to R.string.auto_off,
-                                    AutoDownload.WIFI to R.string.auto_wifi,
-                                    AutoDownload.ALWAYS to R.string.auto_always,
-                                )
-                            modes.forEachIndexed { i, (mode, label) ->
-                                SegmentedButton(
-                                    selected = autoDownload == mode,
-                                    onClick = {
-                                        autoDownload = mode
-                                        settings.autoDownload = mode
-                                        Downloads.scheduleAutoDownload(activity)
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                                ) {
-                                    Text(stringResource(label), fontSize = 13.sp)
-                                }
-                            }
+                            autoDownload = it
+                            settings.autoDownload = it
+                            Downloads.scheduleAutoDownload(activity)
                         }
                         ListItem(
                             headlineContent = { Text(stringResource(R.string.auto_charging)) },
@@ -469,55 +461,31 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             colors = itemColors,
                             modifier = Modifier.padding(start = 40.dp),
                         )
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.download_quality)) },
-                            colors = itemColors,
+                        ChoiceRow(
+                            title = R.string.download_quality,
+                            options = QUALITIES.map { it.first },
+                            selected = quality,
+                            label = { q -> QUALITIES.first { it.first == q }.second },
                             modifier = Modifier.padding(start = 40.dp),
-                        )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 8.dp)
+                            colors = itemColors,
                         ) {
-                            val qualities =
-                                listOf("webxxl" to "1080p", "webxl" to "720p", "webm" to "540p")
-                            qualities.forEachIndexed { i, (q, label) ->
-                                SegmentedButton(
-                                    selected = quality == q,
-                                    onClick = {
-                                        quality = q
-                                        settings.downloadQuality = q
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, qualities.size),
-                                ) {
-                                    Text(label, fontSize = 13.sp)
-                                }
-                            }
+                            quality = it
+                            settings.downloadQuality = it
                         }
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.retention)) },
-                            supportingContent = { Text(stringResource(R.string.retention_help)) },
-                            leadingContent = {
-                                Icon(painterResource(R.drawable.ic_download), null)
+                        ChoiceRow(
+                            title = R.string.retention,
+                            help = R.string.retention_help,
+                            icon = R.drawable.ic_download,
+                            options = RETENTION.map { it.first },
+                            selected = retention,
+                            label = { h ->
+                                stringResource(RETENTION.first { it.first == h }.second)
                             },
                             colors = itemColors,
-                        )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 8.dp)
                         ) {
-                            RETENTION.forEachIndexed { i, (hours, label) ->
-                                SegmentedButton(
-                                    selected = retention == hours,
-                                    onClick = {
-                                        retention = hours
-                                        settings.retentionHours = hours
-                                        Downloads.prune(activity)
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, RETENTION.size),
-                                ) {
-                                    Text(stringResource(label), fontSize = 13.sp)
-                                }
-                            }
+                            retention = it
+                            settings.retentionHours = it
+                            Downloads.prune(activity)
                         }
                     }
                     Page.NOTIFICATIONS -> {
@@ -548,100 +516,62 @@ private fun SettingsScreen(activity: SettingsActivity) {
                         )
                     }
                     Page.APPEARANCE -> {
-                        Section(R.string.language)
                         var lang by remember { mutableStateOf(Lang.current(activity)) }
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                        ) {
-                            Lang.CODES.forEachIndexed { i, code ->
-                                SegmentedButton(
-                                    selected = lang == code,
-                                    onClick = {
-                                        lang = code
-                                        Lang.set(activity, code)
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, Lang.CODES.size),
-                                ) {
-                                    Text(
-                                        when (code) {
-                                            "" -> stringResource(R.string.language_system)
-                                            "de" -> "Deutsch"
-                                            "en" -> "English"
-                                            else -> "Français"
-                                        },
-                                        fontSize = 12.sp,
-                                        maxLines = 1,
-                                    )
+                        ChoiceRow(
+                            title = R.string.language,
+                            icon = R.drawable.ic_language,
+                            options = Lang.CODES,
+                            selected = lang,
+                            label = { code ->
+                                when (code) {
+                                    "" -> stringResource(R.string.language_system)
+                                    "de" -> "Deutsch"
+                                    "en" -> "English"
+                                    else -> "Français"
                                 }
-                            }
+                            },
+                            colors = itemColors,
+                        ) {
+                            lang = it
+                            Lang.set(activity, it)
                         }
                         Section(R.string.section_clock)
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.clock_format)) },
-                            supportingContent = {
-                                Text(stringResource(R.string.clock_format_help))
+                        ChoiceRow(
+                            title = R.string.clock_format,
+                            help = R.string.clock_format_help,
+                            icon = R.drawable.ic_clock,
+                            options = ClockFormat.entries,
+                            selected = clockFormat,
+                            label = {
+                                when (it) {
+                                    ClockFormat.OFF -> stringResource(R.string.clock_off)
+                                    ClockFormat.MINUTES -> "20:00"
+                                    ClockFormat.SECONDS -> "20:00:06"
+                                    ClockFormat.MILLIS -> "20:00:06,123"
+                                }
                             },
-                            leadingContent = { Icon(painterResource(R.drawable.ic_clock), null) },
                             colors = itemColors,
-                        )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 8.dp)
                         ) {
-                            val formats =
-                                listOf(
-                                    ClockFormat.OFF to stringResource(R.string.clock_off),
-                                    ClockFormat.MINUTES to "20:00",
-                                    ClockFormat.SECONDS to "20:00:06",
-                                    ClockFormat.MILLIS to ",123",
-                                )
-                            formats.forEachIndexed { i, (f, label) ->
-                                SegmentedButton(
-                                    selected = clockFormat == f,
-                                    onClick = {
-                                        clockFormat = f
-                                        settings.clockFormat = f
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, formats.size),
-                                ) {
-                                    Text(label, fontSize = 13.sp)
-                                }
-                            }
+                            clockFormat = it
+                            settings.clockFormat = it
                         }
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.time_font)) },
-                            colors = itemColors,
-                            modifier = Modifier.padding(start = 40.dp),
-                        )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 8.dp)
-                        ) {
-                            val fonts = TimeFont.entries
-                            fonts.forEachIndexed { i, f ->
-                                SegmentedButton(
-                                    selected = timeFont == f,
-                                    onClick = {
-                                        timeFont = f
-                                        settings.timeFont = f
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, fonts.size),
-                                ) {
-                                    // Each choice in its own font.
-                                    Text(
-                                        when (f) {
-                                            TimeFont.BARLOW -> "Barlow"
-                                            TimeFont.PLEX -> "Plex Mono"
-                                            TimeFont.TEXT -> stringResource(R.string.time_font_text)
-                                        },
-                                        fontFamily = Fonts.of(f),
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                    )
+                        ChoiceRow(
+                            title = R.string.time_font,
+                            options = TimeFont.entries,
+                            selected = timeFont,
+                            label = {
+                                when (it) {
+                                    TimeFont.BARLOW -> "Barlow Condensed"
+                                    TimeFont.PLEX -> "IBM Plex Mono"
+                                    TimeFont.TEXT -> stringResource(R.string.time_font_text)
                                 }
-                            }
+                            },
+                            font = { Fonts.of(it) },
+                            modifier = Modifier.padding(start = 40.dp),
+                            colors = itemColors,
+                        ) {
+                            timeFont = it
+                            settings.timeFont = it
                         }
                     }
                     Page.ADVANCED -> {
@@ -691,28 +621,24 @@ private fun SettingsScreen(activity: SettingsActivity) {
                                 },
                             colors = itemColors,
                         )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 4.dp)
-                        ) {
-                            val modes =
-                                listOf(
-                                    BluetoothMode.AUDIO to R.string.bt_mode_audio,
-                                    BluetoothMode.VIDEO to R.string.bt_mode_video,
-                                    BluetoothMode.PIP to R.string.bt_mode_pip,
+                        ChoiceRow(
+                            title = R.string.bt_mode,
+                            options = BluetoothMode.entries,
+                            selected = btMode,
+                            label = {
+                                stringResource(
+                                    when (it) {
+                                        BluetoothMode.AUDIO -> R.string.bt_mode_audio
+                                        BluetoothMode.VIDEO -> R.string.bt_mode_video
+                                        BluetoothMode.PIP -> R.string.bt_mode_pip
+                                    }
                                 )
-                            modes.forEachIndexed { i, (mode, label) ->
-                                SegmentedButton(
-                                    selected = btMode == mode,
-                                    onClick = {
-                                        btMode = mode
-                                        settings.bluetoothMode = mode
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                                ) {
-                                    Text(stringResource(label), fontSize = 13.sp)
-                                }
-                            }
+                            },
+                            modifier = Modifier.padding(start = 40.dp),
+                            colors = itemColors,
+                        ) {
+                            btMode = it
+                            settings.bluetoothMode = it
                         }
                         if (btMode == BluetoothMode.VIDEO) {
                             ListItem(
@@ -762,32 +688,23 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             enabled = btVolumeOn,
                             modifier = Modifier.padding(start = 72.dp, end = 24.dp),
                         )
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.bt_target)) },
-                            colors = itemColors,
-                            modifier = Modifier.padding(start = 40.dp),
-                        )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 8.dp)
-                        ) {
-                            val targets =
-                                listOf(
-                                    PlayTarget.TAGESSCHAU to R.string.play_target_tagesschau,
-                                    PlayTarget.CHANNEL to R.string.play_target_channel,
+                        ChoiceRow(
+                            title = R.string.bt_target,
+                            options = PlayTarget.entries,
+                            selected = btTarget,
+                            label = {
+                                stringResource(
+                                    when (it) {
+                                        PlayTarget.TAGESSCHAU -> R.string.play_target_tagesschau
+                                        PlayTarget.CHANNEL -> R.string.play_target_channel
+                                    }
                                 )
-                            targets.forEachIndexed { i, (t, label) ->
-                                SegmentedButton(
-                                    selected = btTarget == t,
-                                    onClick = {
-                                        btTarget = t
-                                        settings.bluetoothTarget = t
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, targets.size),
-                                ) {
-                                    Text(stringResource(label), fontSize = 13.sp)
-                                }
-                            }
+                            },
+                            modifier = Modifier.padding(start = 40.dp),
+                            colors = itemColors,
+                        ) {
+                            btTarget = it
+                            settings.bluetoothTarget = it
                         }
                         ListItem(
                             headlineContent = {
@@ -873,28 +790,16 @@ private fun SettingsScreen(activity: SettingsActivity) {
                                 Modifier.padding(start = 40.dp)
                                     .alpha(if (shizukuReady) 1f else 0.5f),
                         )
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.bt_delay)) },
-                            colors = itemColors,
+                        ChoiceRow(
+                            title = R.string.bt_delay,
+                            options = listOf(0, 5, 10, 30),
+                            selected = btDelay,
+                            label = { "$it s" },
                             modifier = Modifier.padding(start = 40.dp),
-                        )
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier.fillMaxWidth()
-                                .padding(start = 56.dp, end = 16.dp, bottom = 4.dp)
+                            colors = itemColors,
                         ) {
-                            val delays = listOf(0, 5, 10, 30)
-                            delays.forEachIndexed { i, sec ->
-                                SegmentedButton(
-                                    selected = btDelay == sec,
-                                    onClick = {
-                                        btDelay = sec
-                                        settings.bluetoothDelaySeconds = sec
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, delays.size),
-                                ) {
-                                    Text("$sec s", fontSize = 13.sp)
-                                }
-                            }
+                            btDelay = it
+                            settings.bluetoothDelaySeconds = it
                         }
                         Text(
                             stringResource(R.string.bt_hint),
@@ -1123,20 +1028,22 @@ private fun SettingsScreen(activity: SettingsActivity) {
 @Composable
 private fun <T> ChoiceRow(
     title: Int,
-    help: Int,
-    icon: Int,
     options: List<T>,
     selected: T,
-    label: (T) -> Int,
+    label: @Composable (T) -> String,
     colors: ListItemColors,
+    modifier: Modifier = Modifier,
+    help: Int? = null,
+    icon: Int? = null,
+    font: ((T) -> FontFamily)? = null,
     onSelect: (T) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     ListItem(
         headlineContent = { Text(stringResource(title)) },
-        supportingContent = { Text(stringResource(label(selected))) },
-        leadingContent = { Icon(painterResource(icon), null) },
-        modifier = Modifier.clickable { open = true },
+        supportingContent = { Text(label(selected), fontFamily = font?.invoke(selected)) },
+        leadingContent = icon?.let { { Icon(painterResource(it), null) } },
+        modifier = modifier.clickable { open = true },
         colors = colors,
     )
     if (!open) return
@@ -1146,10 +1053,13 @@ private fun <T> ChoiceRow(
         title = { Text(stringResource(title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(help), fontSize = 14.sp)
+                help?.let { Text(stringResource(it), fontSize = 14.sp) }
                 options.forEach { option ->
                     ListItem(
-                        headlineContent = { Text(stringResource(label(option))) },
+                        headlineContent = {
+                            // A font choice shows in its own font.
+                            Text(label(option), fontFamily = font?.invoke(option))
+                        },
                         leadingContent = {
                             RadioButton(selected = option == selected, onClick = null)
                         },
