@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -291,74 +292,41 @@ private fun SettingsScreen(activity: SettingsActivity) {
                         }
                     }
                     Page.PLAYBACK -> {
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.play_target)) },
-                            supportingContent = { Text(stringResource(R.string.play_target_help)) },
-                            leadingContent = { Icon(painterResource(R.drawable.ic_play), null) },
-                            colors = itemColors,
-                        )
-                        PlayTarget.entries.forEach { target ->
-                            ListItem(
-                                headlineContent = {
-                                    Text(
-                                        stringResource(
-                                            when (target) {
-                                                PlayTarget.TAGESSCHAU ->
-                                                    R.string.play_target_tagesschau
-                                                PlayTarget.CHANNEL -> R.string.play_target_channel
-                                            }
-                                        )
-                                    )
-                                },
-                                leadingContent = {
-                                    RadioButton(selected = playTarget == target, onClick = null)
-                                },
-                                modifier =
-                                    Modifier.padding(start = 40.dp).selectable(
-                                        selected = playTarget == target,
-                                        role = Role.RadioButton,
-                                    ) {
-                                        playTarget = target
-                                        settings.playTarget = target
-                                    },
-                                colors = itemColors,
-                            )
-                        }
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.auto_play)) },
-                            supportingContent = { Text(stringResource(R.string.auto_play_help)) },
-                            leadingContent = {
-                                Icon(painterResource(R.drawable.ic_ctl_play), null)
+                        ChoiceRow(
+                            title = R.string.play_target,
+                            help = R.string.play_target_help,
+                            icon = R.drawable.ic_play,
+                            options = PlayTarget.entries,
+                            selected = playTarget,
+                            label = {
+                                when (it) {
+                                    PlayTarget.TAGESSCHAU -> R.string.play_target_tagesschau
+                                    PlayTarget.CHANNEL -> R.string.play_target_channel
+                                }
                             },
                             colors = itemColors,
-                        )
-                        AutoPlay.entries.forEach { mode ->
-                            ListItem(
-                                headlineContent = {
-                                    Text(
-                                        stringResource(
-                                            when (mode) {
-                                                AutoPlay.VIDEO_SOUND -> R.string.auto_play_both
-                                                AutoPlay.VIDEO_ONLY -> R.string.auto_play_video
-                                                AutoPlay.SOUND_ONLY -> R.string.auto_play_sound
-                                                AutoPlay.NONE -> R.string.auto_play_none
-                                            }
-                                        )
-                                    )
-                                },
-                                leadingContent = {
-                                    RadioButton(selected = autoPlay == mode, onClick = null)
-                                },
-                                modifier =
-                                    Modifier.padding(start = 40.dp).selectable(
-                                        selected = autoPlay == mode,
-                                        role = Role.RadioButton,
-                                    ) {
-                                        autoPlay = mode
-                                        settings.autoPlay = mode
-                                    },
-                                colors = itemColors,
-                            )
+                        ) {
+                            playTarget = it
+                            settings.playTarget = it
+                        }
+                        ChoiceRow(
+                            title = R.string.auto_play,
+                            help = R.string.auto_play_help,
+                            icon = R.drawable.ic_ctl_play,
+                            options = AutoPlay.entries,
+                            selected = autoPlay,
+                            label = {
+                                when (it) {
+                                    AutoPlay.VIDEO_SOUND -> R.string.auto_play_both
+                                    AutoPlay.VIDEO_ONLY -> R.string.auto_play_video
+                                    AutoPlay.SOUND_ONLY -> R.string.auto_play_sound
+                                    AutoPlay.NONE -> R.string.auto_play_none
+                                }
+                            },
+                            colors = itemColors,
+                        ) {
+                            autoPlay = it
+                            settings.autoPlay = it
                         }
                         ListItem(
                             headlineContent = { Text(stringResource(R.string.prefer_live)) },
@@ -428,38 +396,23 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             },
                             colors = itemColors,
                         )
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.leave_mode)) },
-                            supportingContent = { Text(stringResource(R.string.leave_mode_help)) },
-                            leadingContent = { Icon(painterResource(R.drawable.ic_pip), null) },
+                        ChoiceRow(
+                            title = R.string.leave_mode,
+                            help = R.string.leave_mode_help,
+                            icon = R.drawable.ic_pip,
+                            options = LeaveMode.entries,
+                            selected = leaveMode,
+                            label = {
+                                when (it) {
+                                    LeaveMode.PIP -> R.string.leave_pip
+                                    LeaveMode.AUDIO -> R.string.leave_audio
+                                    LeaveMode.STOP -> R.string.leave_stop
+                                }
+                            },
                             colors = itemColors,
-                        )
-                        LeaveMode.entries.forEach { mode ->
-                            ListItem(
-                                headlineContent = {
-                                    Text(
-                                        stringResource(
-                                            when (mode) {
-                                                LeaveMode.PIP -> R.string.leave_pip
-                                                LeaveMode.AUDIO -> R.string.leave_audio
-                                                LeaveMode.STOP -> R.string.leave_stop
-                                            }
-                                        )
-                                    )
-                                },
-                                leadingContent = {
-                                    RadioButton(selected = leaveMode == mode, onClick = null)
-                                },
-                                modifier =
-                                    Modifier.padding(start = 40.dp).selectable(
-                                        selected = leaveMode == mode,
-                                        role = Role.RadioButton,
-                                    ) {
-                                        leaveMode = mode
-                                        settings.leaveMode = mode
-                                    },
-                                colors = itemColors,
-                            )
+                        ) {
+                            leaveMode = it
+                            settings.leaveMode = it
                         }
                     }
                     Page.DOWNLOADS -> {
@@ -991,6 +944,7 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             supportingContent = {
                                 Text(stringResource(R.string.send_error_reports_help))
                             },
+                            leadingContent = { Icon(painterResource(R.drawable.ic_bug), null) },
                             trailingContent = {
                                 Switch(
                                     checked = sendErrorReports,
@@ -1160,6 +1114,62 @@ private fun SettingsScreen(activity: SettingsActivity) {
             },
         )
     }
+}
+
+/**
+ * A setting with one of several values: a row showing the current one, and a dialog to pick
+ * another.
+ */
+@Composable
+private fun <T> ChoiceRow(
+    title: Int,
+    help: Int,
+    icon: Int,
+    options: List<T>,
+    selected: T,
+    label: (T) -> Int,
+    colors: ListItemColors,
+    onSelect: (T) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    ListItem(
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(stringResource(label(selected))) },
+        leadingContent = { Icon(painterResource(icon), null) },
+        modifier = Modifier.clickable { open = true },
+        colors = colors,
+    )
+    if (!open) return
+    AlertDialog(
+        onDismissRequest = { open = false },
+        containerColor = Palette.Deep,
+        title = { Text(stringResource(title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(help), fontSize = 14.sp)
+                options.forEach { option ->
+                    ListItem(
+                        headlineContent = { Text(stringResource(label(option))) },
+                        leadingContent = {
+                            RadioButton(selected = option == selected, onClick = null)
+                        },
+                        modifier =
+                            Modifier.selectable(
+                                selected = option == selected,
+                                role = Role.RadioButton,
+                            ) {
+                                onSelect(option)
+                                open = false
+                            },
+                        colors = ListItemDefaults.colors(containerColor = Palette.Deep),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
 
 @Composable
