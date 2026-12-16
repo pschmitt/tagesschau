@@ -16,6 +16,10 @@
 | `/sw.js` | The web player's service worker (notifications). |
 | `/cover.jpg`, `/logo.jpg` | The configured artwork, or 404. |
 
+ARD sometimes uploads an edition again shortly after publishing it, so for six
+hours after air time the server looks up an edition's video URL again every ten
+minutes.
+
 ## Live stream
 
 Das Erste's live HLS keeps two hours, every segment dated with

@@ -58,10 +58,14 @@ ICONS = {
     "/apple-touch-icon.png": "apple-touch-icon.png",
 }
 REMEMBER = 100  # editions kept in memory between polls
+# ARD sometimes uploads an edition again shortly after publishing it: look again for a while.
+RECHECK = 600  # seconds between looks
+RECHECK_AGE = timedelta(hours=6)  # editions older than this are final
 
 _lock = threading.Lock()
 _known = {}  # ts id -> section, accumulated across polls
-_editions = {}  # ts id -> (datetime, url) ; immutable once published
+_editions = {}  # ts id -> (datetime, url)
+_checked = {}  # ts id -> time of the last look at its JSON
 _lengths = {}  # url -> content length
 _external = {}  # ts id -> externalId (the ARD Mediathek item is named after it)
 _subs = {}  # ts id -> (checked at, WebVTT URL or None)
@@ -200,8 +204,23 @@ def discover():
 
 
 def edition(ts_id):
-    if ts_id in _editions:
-        return _editions[ts_id]
+    cached = _editions.get(ts_id)
+    if not cached:
+        return fetch_edition(ts_id)
+    if datetime.now().astimezone() - cached[0] > RECHECK_AGE or time.time() - _checked.get(ts_id, 0) < RECHECK:
+        return cached
+    _checked[ts_id] = time.time()
+    try:
+        found = fetch_edition(ts_id) or cached
+    except Exception:
+        return cached
+    if found[1] != cached[1]:
+        _thumbs.pop(ts_id, None)  # the sheets show the replaced video; the worker makes new ones
+    return found
+
+
+def fetch_edition(ts_id):
+    """An edition's (air time, MP4 URL) as tagesschau.de has it now, None while unpublished."""
     data = json.load(get("%s/api2u/%s/%s.json" % (SITE, _known[ts_id], ts_id)))
     if (data.get("title") or "").strip().lower() != "tagesschau":
         return None
@@ -223,6 +242,7 @@ def edition(ts_id):
     if data.get("externalId"):
         _external[ts_id] = data["externalId"]
     _editions[ts_id] = (datetime.fromisoformat(data["date"]), url)
+    _checked[ts_id] = time.time()
     return _editions[ts_id]
 
 
