@@ -33,6 +33,8 @@ A Kotlin/Jetpack Compose and Media3 app for the tagesschau server in this reposi
 
 - User-facing text is German.
 - The repository ships no ARD logos; the launcher icon is the app's own.
+- Physical test devices are reached through adbhub (`adbhub devices`, `adbhub connect DEV`,
+  `adbhub logcat DEV --app <package>`); `just deploy-all` / `just deploy DEV` build, fetch and install.
 - No private hostnames, device names or addresses in code or docs beyond what the shared recipes
   already need; use placeholders.
 - Strip trailing whitespace; LF line endings.
