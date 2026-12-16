@@ -57,6 +57,11 @@ Settings, Benachrichtigungen, Neue Ausgaben melden posts to the channel "Neue
 Ausgaben" when an edition goes on air and when a new one is published (checked
 every 15 minutes). Tapping a notification plays that edition.
 
+## Stalled playback
+
+If the player buffers for 20 seconds without any progress and without an error,
+the app restarts loading at the same position, at most twice per edition.
+
 ## Bluetooth
 
 Settings, Bluetooth, Bei Verbindung abspielen picks paired devices (car,

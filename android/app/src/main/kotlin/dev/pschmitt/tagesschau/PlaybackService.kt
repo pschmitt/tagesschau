@@ -84,6 +84,7 @@ class PlaybackService : MediaSessionService() {
         // Stop after the current edition unless "continue with the next one" is on.
         val settings = Settings(this)
         localPlayer = player
+        player.addListener(StallWatch(player, scope))
         player.pauseAtEndOfMediaItems = !settings.autoNext
         player.trackSelectionParameters =
             Subtitles.params(player.trackSelectionParameters, settings.subtitles)

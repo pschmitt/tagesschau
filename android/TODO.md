@@ -1,5 +1,15 @@
 # TODO
 
+## TSA-6: playback hangs in buffering
+
+A downloaded edition stayed in buffering (nothing buffered, no error) until the app was
+restarted. Cause unknown.
+
+- [x] Restart loading after 20 s without progress, and log it (`StallWatch`)
+- [ ] Find the cause when `StallWatch` logs it again
+
+Status: in progress (2026-12-16).
+
 ## TSA-5: optional, privacy-scrubbed crash reporting
 
 - [x] Create the tagesschau Android project in the `brknlol` Sentry team.
