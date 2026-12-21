@@ -3,11 +3,11 @@
     "android-app-ci": {
       "flake": false,
       "locked": {
-        "lastModified": 1796923104,
-        "narHash": "sha256-lQo51rH6gM7kfOYyiAt2IDfdby8U0MjjQ33WIksCwA0=",
+        "lastModified": 1797411457,
+        "narHash": "sha256-L2Cl2bm+zBy3HYi0SNeDPPr9Vl88q1oTsWRe0CjHfXg=",
         "owner": "pschmitt",
         "repo": "ci-workflows",
-        "rev": "661d8ada8c6acee5dbd56433312386769d65aa35",
+        "rev": "e5432312346ed74dfbcb8b058636aa932baeb86f",
         "type": "github"
       },
       "original": {
@@ -25,11 +25,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797150296,
-        "narHash": "sha256-7AfPtCiVuc8/jNCG9Af6VgNAUgjrdrFr3CJkG3Ce+yk=",
+        "lastModified": 1797720465,
+        "narHash": "sha256-2fOOFy/VQF0tre9EYqnIFqRp2Znc4gz5P4NheaZBOas=",
         "owner": "tadfisher",
         "repo": "android-nixpkgs",
-        "rev": "59effea40f8f685c4c8e73ba7ad33476820cd123",
+        "rev": "b789bb659384dc15faa3ae222302cbdfe8fe3b83",
         "type": "github"
       },
       "original": {
@@ -116,11 +116,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
