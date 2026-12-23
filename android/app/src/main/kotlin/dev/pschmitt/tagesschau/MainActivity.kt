@@ -410,15 +410,6 @@ private fun MainScreen(activity: MainActivity) {
     LaunchedEffect(keepAwake) {
         activity.keepScreenOn(keepAwake && Settings(activity).keepScreenOn)
     }
-    if (bigPicture) {
-        if (activity.fullscreen) BackHandler { activity.setFullscreenMode(false) }
-        VideoPlayer(activity, st, overlay = true, modifier = Modifier.fillMaxSize())
-        if (activity.sharing) ShareSheet(activity, st, st.url) { activity.sharing = false }
-        if (activity.playerSettings)
-            PlayerSettingsSheet(activity, st) { activity.playerSettings = false }
-        return
-    }
-
     val settings = remember { Settings(activity) }
     val scope = rememberCoroutineScope()
     var listing by remember { mutableStateOf<Listing?>(null) }
@@ -575,6 +566,17 @@ private fun MainScreen(activity: MainActivity) {
             }
             kotlinx.coroutines.delay(500)
         }
+    }
+
+    // Only the layout depends on the orientation: everything above also runs in landscape and
+    // fullscreen, so a notification tap is handled there and the list survives a rotation.
+    if (bigPicture) {
+        if (activity.fullscreen) BackHandler { activity.setFullscreenMode(false) }
+        VideoPlayer(activity, st, overlay = true, modifier = Modifier.fillMaxSize())
+        if (activity.sharing) ShareSheet(activity, st, st.url) { activity.sharing = false }
+        if (activity.playerSettings)
+            PlayerSettingsSheet(activity, st) { activity.playerSettings = false }
+        return
     }
 
     // Online: the server's list. Offline: whatever is downloaded.
