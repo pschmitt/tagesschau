@@ -32,7 +32,9 @@ import androidx.media3.exoplayer.scheduler.Scheduler
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -280,18 +282,32 @@ object Downloads {
         }
         val request =
             PeriodicWorkRequestBuilder<AutoDownloadWorker>(1, TimeUnit.HOURS)
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiredNetworkType(
-                            if (mode == AutoDownload.WIFI) NetworkType.UNMETERED
-                            else NetworkType.CONNECTED
-                        )
-                        .setRequiresStorageNotLow(true)
-                        .setRequiresCharging(Settings(context).autoDownloadCharging)
-                        .build()
-                )
+                .setConstraints(constraints(context))
                 .build()
         wm.enqueueUniquePeriodicWork("auto-download", ExistingPeriodicWorkPolicy.UPDATE, request)
+    }
+
+    /** Downloads new editions as soon as the settings allow, not only at the next hourly run. */
+    fun autoDownloadSoon(context: Context) {
+        if (Settings(context).autoDownload == AutoDownload.OFF) return
+        val request =
+            OneTimeWorkRequestBuilder<AutoDownloadWorker>()
+                .setConstraints(constraints(context))
+                .build()
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork("auto-download-soon", ExistingWorkPolicy.REPLACE, request)
+    }
+
+    private fun constraints(context: Context): Constraints {
+        val settings = Settings(context)
+        return Constraints.Builder()
+            .setRequiredNetworkType(
+                if (settings.autoDownload == AutoDownload.WIFI) NetworkType.UNMETERED
+                else NetworkType.CONNECTED
+            )
+            .setRequiresStorageNotLow(true)
+            .setRequiresCharging(settings.autoDownloadCharging)
+            .build()
     }
 
     /** Deletes a download for the user; automatic downloads do not fetch it again. */

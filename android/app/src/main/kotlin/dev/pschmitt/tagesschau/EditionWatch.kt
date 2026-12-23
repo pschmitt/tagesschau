@@ -119,6 +119,8 @@ class EditionWatchWorker(context: Context, params: WorkerParameters) :
                     newest.id,
                 )
             }
+            // The notification is out: have the edition offline soon after, too.
+            Downloads.autoDownloadSoon(ctx)
             prefs.edit { putString("edition", newest.id) }
         }
         return Result.success()
