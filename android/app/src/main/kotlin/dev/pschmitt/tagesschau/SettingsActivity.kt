@@ -441,6 +441,7 @@ private fun SettingsScreen(activity: SettingsActivity) {
                             autoDownload = it
                             settings.autoDownload = it
                             Downloads.scheduleAutoDownload(activity)
+                            Downloads.applyConditions(activity)
                         }
                         ListItem(
                             headlineContent = { Text(stringResource(R.string.auto_charging)) },
@@ -454,6 +455,7 @@ private fun SettingsScreen(activity: SettingsActivity) {
                                         autoCharging = it
                                         settings.autoDownloadCharging = it
                                         Downloads.scheduleAutoDownload(activity)
+                                        Downloads.applyConditions(activity)
                                     },
                                     enabled = autoDownload != AutoDownload.OFF,
                                 )

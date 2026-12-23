@@ -2,6 +2,8 @@ package dev.pschmitt.tagesschau
 
 import java.time.OffsetDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AutoDownloadRulesTest {
@@ -43,5 +45,32 @@ class AutoDownloadRulesTest {
                 at,
             )
         assertEquals(setOf("today", "twoWeeks"), kept.keys)
+    }
+
+    private fun mayRun(
+        mode: AutoDownload,
+        chargingOnly: Boolean = false,
+        online: Boolean = true,
+        unmetered: Boolean = false,
+        charging: Boolean = false,
+    ) = AutoDownloadRules.mayRun(mode, chargingOnly, online, unmetered, charging)
+
+    @Test
+    fun wifiOnlyStopsOnMobileData() {
+        assertFalse(mayRun(AutoDownload.WIFI))
+        assertTrue(mayRun(AutoDownload.WIFI, unmetered = true))
+        assertTrue(mayRun(AutoDownload.ALWAYS))
+        assertFalse(mayRun(AutoDownload.OFF))
+    }
+
+    @Test
+    fun chargingOnlyStopsWithoutTheCharger() {
+        assertFalse(mayRun(AutoDownload.ALWAYS, chargingOnly = true))
+        assertTrue(mayRun(AutoDownload.ALWAYS, chargingOnly = true, charging = true))
+    }
+
+    @Test
+    fun nothingRunsOffline() {
+        assertFalse(mayRun(AutoDownload.ALWAYS, online = false, charging = true))
     }
 }

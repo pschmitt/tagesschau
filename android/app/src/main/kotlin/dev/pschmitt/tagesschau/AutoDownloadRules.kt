@@ -21,6 +21,18 @@ object AutoDownloadRules {
         !it.live && it.date.isAfter(cutoff) && it.id !in have && it.id !in removed
     }
 
+    /**
+     * Whether automatic downloads may use the current network and power state. [AutoDownload.OFF]
+     * adds no new ones; those already on their way finish on an unmetered network.
+     */
+    fun mayRun(
+        mode: AutoDownload,
+        chargingOnly: Boolean,
+        online: Boolean,
+        unmetered: Boolean,
+        charging: Boolean,
+    ): Boolean = online && (charging || !chargingOnly) && (mode == AutoDownload.ALWAYS || unmetered)
+
     /** Drops remembered deletions (id to time) that are too old to matter. */
     fun recentRemovals(removed: Map<String, Long>, now: Long): Map<String, Long> =
         removed.filterValues {

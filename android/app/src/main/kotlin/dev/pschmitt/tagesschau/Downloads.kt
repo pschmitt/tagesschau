@@ -3,7 +3,17 @@
 package dev.pschmitt.tagesschau
 
 import android.app.Notification
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
+import android.os.Handler
+import android.os.Looper
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.media3.database.StandaloneDatabaseProvider
@@ -88,7 +98,10 @@ object Downloads {
                     // downloads queued without the service (the background worker) never ran.
                     resumeDownloads()
                 }
-                .also { manager = it }
+                .also {
+                    manager = it
+                    watchConditions(context)
+                }
 
     /** The edition's file in the download quality setting. */
     private fun downloadUrl(context: Context, e: Edition): String =
@@ -97,9 +110,11 @@ object Downloads {
             ".${Settings(context).downloadQuality}.h264.mp4",
         )
 
-    private fun request(context: Context, e: Edition): DownloadRequest {
+    /** [auto] downloads follow the network and charging settings, see [applyConditions]. */
+    private fun request(context: Context, e: Edition, auto: Boolean): DownloadRequest {
         val url = downloadUrl(context, e)
         val data = JSONObject().put("id", e.id).put("date", e.date.toString()).put("url", url)
+        if (auto) data.put("auto", true)
         return DownloadRequest.Builder(e.id, url.toUri())
             .setData(data.toString().toByteArray())
             .build()
@@ -120,16 +135,16 @@ object Downloads {
     /** Starts a download the user asked for. */
     fun start(context: Context, e: Edition) {
         removedPrefs(context).edit { remove(e.id) }
-        add(context, e)
+        add(context, e, auto = false)
     }
 
     /** Starts a download through the service (with its progress notification); foreground only. */
-    private fun add(context: Context, e: Edition) {
+    private fun add(context: Context, e: Edition, auto: Boolean) {
         Subtitles.save(context, e.id)
         DownloadService.sendAddDownload(
             context,
             TagesschauDownloadService::class.java,
-            request(context, e),
+            request(context, e, auto),
             false,
         )
     }
@@ -159,16 +174,81 @@ object Downloads {
 
     /** Whether automatic downloads may run on the current network. */
     fun autoAllowed(context: Context): Boolean {
-        val mode = Settings(context).autoDownload
-        if (mode == AutoDownload.OFF) return false
-        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
-        val online = caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        val unmetered =
-            caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-        val battery = context.getSystemService(android.os.BatteryManager::class.java)
-        val power = !Settings(context).autoDownloadCharging || battery.isCharging
-        return online && power && (mode == AutoDownload.ALWAYS || unmetered)
+        if (Settings(context).autoDownload == AutoDownload.OFF) return false
+        return autoMayRun(context)
+    }
+
+    private fun autoMayRun(context: Context): Boolean {
+        val settings = Settings(context)
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        return AutoDownloadRules.mayRun(
+            mode = settings.autoDownload,
+            chargingOnly = settings.autoDownloadCharging,
+            online = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true,
+            unmetered = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true,
+            charging = context.getSystemService(BatteryManager::class.java).isCharging,
+        )
+    }
+
+    /**
+     * Holds automatic downloads while the network or the charger does not match the settings and
+     * lets them go on once it does. Downloads the user started run on any network.
+     */
+    fun applyConditions(context: Context) {
+        val mayRun = autoMayRun(context)
+        all(context).values.filter(::automatic).forEach { d ->
+            val id = d.request.id
+            when (d.state) {
+                Download.STATE_STOPPED ->
+                    if (mayRun) manager(context).setStopReason(id, Download.STOP_REASON_NONE)
+                Download.STATE_QUEUED,
+                Download.STATE_DOWNLOADING ->
+                    if (!mayRun) manager(context).setStopReason(id, STOP_REASON_CONDITIONS)
+                else -> Unit
+            }
+        }
+    }
+
+    private fun automatic(d: Download): Boolean =
+        runCatching { JSONObject(String(d.request.data)).optBoolean("auto") }.getOrDefault(false)
+
+    /** Checks [applyConditions] whenever the network or the charger changes, while we run. */
+    private fun watchConditions(context: Context) {
+        val app = context.applicationContext
+        val main = Handler(Looper.getMainLooper())
+        val callback =
+            object : ConnectivityManager.NetworkCallback() {
+                private var unmetered: Boolean? = null
+
+                override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                    // Also called for every change of the signal strength.
+                    val now = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                    if (now == unmetered) return
+                    unmetered = now
+                    applyConditions(app)
+                }
+
+                override fun onLost(network: Network) {
+                    unmetered = null
+                }
+            }
+        runCatching {
+                app.getSystemService(ConnectivityManager::class.java)
+                    .registerDefaultNetworkCallback(callback, main)
+            }
+            .onFailure { android.util.Log.w("Downloads", "cannot watch the network", it) }
+        ContextCompat.registerReceiver(
+            app,
+            object : BroadcastReceiver() {
+                override fun onReceive(c: Context, intent: Intent) = applyConditions(app)
+            },
+            IntentFilter().apply {
+                addAction(BatteryManager.ACTION_CHARGING)
+                addAction(BatteryManager.ACTION_DISCHARGING)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
     }
 
     /**
@@ -182,10 +262,10 @@ object Downloads {
         val have = all(context).filterValues { it.state != Download.STATE_FAILED }.keys
         val missing = AutoDownloadRules.missing(editions, cutoff, have, removed(context))
         missing.forEach { e ->
-            if (viaService) add(context, e)
+            if (viaService) add(context, e, auto = true)
             else {
                 Subtitles.save(context, e.id)
-                manager(context).addDownload(request(context, e))
+                manager(context).addDownload(request(context, e, auto = true))
             }
         }
         return missing.size
@@ -297,6 +377,9 @@ object Downloads {
             )
 
     const val CHANNEL_ID = CHANNEL
+
+    /** Held until the network and the charger match the settings (any value but 0). */
+    private const val STOP_REASON_CONDITIONS = 1
 }
 
 class TagesschauDownloadService :
@@ -334,13 +417,16 @@ class AutoDownloadWorker(context: Context, params: WorkerParameters) :
                 }
         withContext(Dispatchers.Main) {
             Downloads.prune(ctx)
+            Downloads.applyConditions(ctx)
             Downloads.autoAdd(ctx, listing.editions, viaService = false)
         }
         val deadline = System.currentTimeMillis() + 9 * 60_000
         while (System.currentTimeMillis() < deadline) {
             val busy =
                 withContext(Dispatchers.Main) {
-                    Downloads.manager(ctx).currentDownloads.isNotEmpty()
+                    Downloads.manager(ctx).currentDownloads.any {
+                        it.state != Download.STATE_STOPPED
+                    }
                 }
             if (!busy) break
             delay(5_000)
