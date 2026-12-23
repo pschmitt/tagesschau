@@ -1,5 +1,19 @@
 # TODO
 
+## TSA-7: downloads, list and playback position keep up on their own
+
+- [x] Save the playback position from the service (screen off, car, Tasker), not only while the
+      player is open
+- [x] Automatic downloads: a deleted edition stays deleted, a failed one is tried again, and they
+      wait while the Wi-Fi or charger setting does not match
+- [x] Download a new edition right after its notification instead of at the next hourly run
+- [x] Reload the list on return when it is older than five minutes; keep it (and pending starts
+      from a notification) through rotation and fullscreen
+- [x] Silent updates wait until nothing plays
+- [ ] Verified on a device: leaving the Wi-Fi during a download, position after screen-off play
+
+Status: in progress (2026-12-23).
+
 ## TSA-6: playback hangs in buffering
 
 A downloaded edition stayed in buffering (nothing buffered, no error) until the app was
