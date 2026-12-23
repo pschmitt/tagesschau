@@ -168,7 +168,7 @@ release's commit is ahead of the installed one, it downloads the APK and checks
 it against `SHA256SUMS`, the package name and the signing key.
 
 - With [Shizuku](https://shizuku.rikka.app/) running and access granted
-  (Settings, Updates, Shizuku), updates install silently.
+  (Settings, Updates, Shizuku), updates install silently, once nothing plays.
 - Without it, a notification offers the update, and Android asks once to
   confirm the install.
 

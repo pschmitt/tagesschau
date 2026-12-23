@@ -14,6 +14,7 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -23,6 +24,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.pschmitt.tagesschau.BuildConfig
 import dev.pschmitt.tagesschau.MainActivity
+import dev.pschmitt.tagesschau.PlaybackService
 import dev.pschmitt.tagesschau.R
 import java.io.File
 import java.net.HttpURLConnection
@@ -114,12 +116,14 @@ object Updater {
         }
 
     /**
-     * Downloads, verifies and installs [update]. Returns false when the APK was refused.
-     * [onProgress] gets the download's progress (0..1, or -1 when the size is unknown).
+     * Downloads, verifies and installs [update]. Returns false when the APK was refused. With
+     * [mayInstall] false after the download, nothing is installed either. [onProgress] gets the
+     * download's progress (0..1, or -1 when the size is unknown).
      */
     suspend fun install(
         context: Context,
         update: Update,
+        mayInstall: () -> Boolean = { true },
         onProgress: (Float) -> Unit = {},
     ): Boolean =
         withContext(Dispatchers.IO) {
@@ -134,6 +138,7 @@ object Updater {
                 Log.w(TAG, "APK is for another package or signed with another key")
                 return@withContext false
             }
+            if (!mayInstall()) return@withContext false
             val sender = statusSender(context)
             val shizuku = ShizukuInstaller.get(context)
             shizuku.refresh()
@@ -296,9 +301,10 @@ object Updater {
                 .setConstraints(
                     Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
                 )
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.MINUTES)
                 .build()
         WorkManager.getInstance(context)
-            .enqueueUniquePeriodicWork("self-update", ExistingPeriodicWorkPolicy.KEEP, request)
+            .enqueueUniquePeriodicWork("self-update", ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
     fun createChannel(context: Context) {
@@ -340,9 +346,27 @@ object Updater {
     }
 }
 
+/** What the background check does with an update. */
+enum class SilentUpdate {
+    INSTALL,
+    /** Installing replaces the running app, which would cut off playback. */
+    LATER,
+    OFFER;
+
+    companion object {
+        fun next(silent: Boolean, playing: Boolean): SilentUpdate =
+            when {
+                !silent -> OFFER
+                playing -> LATER
+                else -> INSTALL
+            }
+    }
+}
+
 /**
- * Checks twice a day. With Shizuku ready the update installs silently; otherwise a notification
- * offers it (tapping it opens the app, which installs after one system confirmation).
+ * Checks twice a day. With Shizuku ready the update installs silently, once nothing plays;
+ * otherwise a notification offers it (tapping it opens the app, which installs after one system
+ * confirmation).
  */
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -353,16 +377,31 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 } ?: return Result.success()
         val shizuku = ShizukuInstaller.get(applicationContext)
         shizuku.refresh()
-        if (shizuku.state.value == ShizukuState.READY) {
-            runCatching { Updater.install(applicationContext, update) }
-        } else {
-            Updater.notify(
-                applicationContext,
-                applicationContext.getString(R.string.update_available),
-                applicationContext.getString(R.string.update_available_text, update.commit.take(7)),
-                Intent(applicationContext, MainActivity::class.java)
-                    .putExtra(MainActivity.EXTRA_INSTALL_UPDATE, true),
-            )
+        val silent = shizuku.state.value == ShizukuState.READY
+        when (SilentUpdate.next(silent, PlaybackService.active)) {
+            SilentUpdate.INSTALL -> {
+                runCatching {
+                    Updater.install(
+                        applicationContext,
+                        update,
+                        mayInstall = { !PlaybackService.active },
+                    )
+                }
+                // Playback started during the download: the update waits for its end.
+                if (PlaybackService.active) return Result.retry()
+            }
+            SilentUpdate.LATER -> return Result.retry()
+            SilentUpdate.OFFER ->
+                Updater.notify(
+                    applicationContext,
+                    applicationContext.getString(R.string.update_available),
+                    applicationContext.getString(
+                        R.string.update_available_text,
+                        update.commit.take(7),
+                    ),
+                    Intent(applicationContext, MainActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_INSTALL_UPDATE, true),
+                )
         }
         return Result.success()
     }

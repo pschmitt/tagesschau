@@ -13,6 +13,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
@@ -108,6 +109,16 @@ class PlaybackService : MediaSessionService() {
                     player.setHandleAudioBecomingNoisy(!settings.continueOnDisconnect)
             }
         settings.prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        sessionPlayer.addListener(
+            object : Player.Listener {
+                override fun onEvents(player: Player, events: Player.Events) {
+                    active =
+                        player.playWhenReady &&
+                            player.mediaItemCount > 0 &&
+                            player.playbackState != Player.STATE_ENDED
+                }
+            }
+        )
         // Bluetooth auto-play: stop and/or disconnect once the edition is over, if so set.
         sessionPlayer.addListener(
             BluetoothSession.listener(this, sessionPlayer) {
@@ -275,6 +286,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         unwatchUnlock()
+        active = false
         positions?.saveNow()
         scope.cancel()
         session?.run {
@@ -287,6 +299,11 @@ class PlaybackService : MediaSessionService() {
     }
 
     companion object {
+        /** Something plays or is about to (buffering); an update now would cut it off. */
+        @Volatile
+        var active = false
+            private set
+
         const val ACTION_PLAY_LATEST = "dev.pschmitt.tagesschau.action.PLAY_LATEST"
         const val EXTRA_PREFER_LIVE = "prefer_live"
         const val EXTRA_AUDIO_ONLY = "audio_only"
