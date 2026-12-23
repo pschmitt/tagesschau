@@ -403,7 +403,7 @@ private fun MainScreen(activity: MainActivity) {
     val bigPicture = activity.inPip || activity.fullscreen || landscape
     LaunchedEffect(bigPicture) { activity.immersive(bigPicture && !activity.inPip) }
 
-    val st = rememberPlayState(activity, activity.controller)
+    val st = rememberPlayState(activity.controller)
     // Only fullscreen keeps the screen on, and only while it plays: the state is polled, so it
     // also holds when playback was already running before this screen connected.
     val keepAwake = bigPicture && !activity.inPip && st.playing

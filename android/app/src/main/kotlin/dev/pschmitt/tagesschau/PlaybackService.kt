@@ -85,6 +85,15 @@ class PlaybackService : MediaSessionService() {
         val settings = Settings(this)
         localPlayer = player
         player.addListener(StallWatch(player, scope))
+        positions =
+            PositionSaver(
+                    sessionPlayer,
+                    scope,
+                    PositionTracker { date, position, duration ->
+                        Positions.save(this, date, position, duration)
+                    },
+                )
+                .also(sessionPlayer::addListener)
         player.pauseAtEndOfMediaItems = !settings.autoNext
         player.trackSelectionParameters =
             Subtitles.params(player.trackSelectionParameters, settings.subtitles)
@@ -118,6 +127,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     private var localPlayer: ExoPlayer? = null
+
+    private var positions: PositionSaver? = null
 
     private var prefsListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? =
         null
@@ -264,6 +275,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         unwatchUnlock()
+        positions?.saveNow()
         scope.cancel()
         session?.run {
             player.release()

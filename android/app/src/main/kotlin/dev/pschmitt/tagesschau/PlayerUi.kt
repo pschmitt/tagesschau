@@ -139,7 +139,7 @@ data class PlayState(
 }
 
 @Composable
-fun rememberPlayState(context: Context, c: MediaController?): PlayState {
+fun rememberPlayState(c: MediaController?): PlayState {
     val state by
         produceState(PlayState(), c) {
             while (true) {
@@ -150,8 +150,6 @@ fun rememberPlayState(context: Context, c: MediaController?): PlayState {
                         val pos = c.currentPosition
                         val id = c.currentMediaItem?.mediaId
                         val dur = c.duration.takeIf { it != C.TIME_UNSET } ?: 0
-                        val date = extras?.getString(Playlist.EXTRA_DATE)
-                        if (c.isPlaying && date != null) Positions.save(context, date, pos, dur)
                         PlayState(
                             playing = c.isPlaying,
                             position = pos,
