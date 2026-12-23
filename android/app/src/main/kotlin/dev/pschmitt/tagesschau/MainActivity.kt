@@ -13,6 +13,7 @@ import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Rational
 import android.view.WindowManager
 import android.widget.Toast
@@ -80,6 +81,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.offline.Download
@@ -396,6 +398,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** The edition list is loaded again on return when it is older than this. */
+private const val LIST_MAX_AGE_MS = 5 * 60_000L
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainScreen(activity: MainActivity) {
@@ -418,12 +423,16 @@ private fun MainScreen(activity: MainActivity) {
     val downloads = remember { mutableStateMapOf<String, Download>() }
     val controller = activity.controller
 
+    val freshness = remember { Freshness(LIST_MAX_AGE_MS) }
+
     fun refresh() {
+        if (loading) return
         loading = true
         scope.launch {
             runCatching { Api(settings.serverUrl).listing() }
                 .onSuccess {
                     listing = it
+                    freshness.loaded(SystemClock.elapsedRealtime())
                     if (Downloads.autoAllowed(activity))
                         Downloads.autoAdd(activity, it.editions, viaService = true)
                     runCatching { Downloads.resumePending(activity) }
@@ -435,7 +444,11 @@ private fun MainScreen(activity: MainActivity) {
         }
     }
 
-    LaunchedEffect(Unit) { refresh() }
+    // On opening the app, and on coming back to a list that has become old meanwhile.
+    LifecycleStartEffect(Unit) {
+        if (freshness.stale(SystemClock.elapsedRealtime())) refresh()
+        onStopOrDispose {}
+    }
     // Show the newest edition ready to play when nothing is loaded yet.
     LaunchedEffect(controller, listing) {
         val c = controller ?: return@LaunchedEffect
