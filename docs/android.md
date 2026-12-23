@@ -119,7 +119,8 @@ Every edition within the retention period downloads by itself, by default on
 Wi-Fi only and in 720p: when the app opens and hourly in the background.
 Downloaded editions play without network and are deleted once they are older
 than the retention period (48 hours by default). Single editions can be
-downloaded or deleted from the list or the gear sheet. Subtitles are saved
+downloaded or deleted from the list or the gear sheet; a deleted edition does
+not come back by itself, and a failed download is tried again. Subtitles are saved
 with each download, so they work offline too.
 
 ## Settings

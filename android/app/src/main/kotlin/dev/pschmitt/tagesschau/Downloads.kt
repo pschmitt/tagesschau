@@ -4,6 +4,7 @@ package dev.pschmitt.tagesschau
 
 import android.app.Notification
 import android.content.Context
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DefaultDataSource
@@ -104,8 +105,26 @@ object Downloads {
             .build()
     }
 
-    /** Starts a download through the service (with its progress notification); foreground only. */
+    /** Editions the user deleted, with the time: automatic downloads leave them alone. */
+    private fun removedPrefs(context: Context) =
+        context.getSharedPreferences("removed-downloads", Context.MODE_PRIVATE)
+
+    private fun removed(context: Context): Set<String> {
+        val prefs = removedPrefs(context)
+        val all = prefs.all.mapNotNull { (id, at) -> (at as? Long)?.let { id to it } }.toMap()
+        val recent = AutoDownloadRules.recentRemovals(all, System.currentTimeMillis())
+        if (recent.size < all.size) prefs.edit { (all.keys - recent.keys).forEach(::remove) }
+        return recent.keys
+    }
+
+    /** Starts a download the user asked for. */
     fun start(context: Context, e: Edition) {
+        removedPrefs(context).edit { remove(e.id) }
+        add(context, e)
+    }
+
+    /** Starts a download through the service (with its progress notification); foreground only. */
+    private fun add(context: Context, e: Edition) {
         Subtitles.save(context, e.id)
         DownloadService.sendAddDownload(
             context,
@@ -153,16 +172,17 @@ object Downloads {
     }
 
     /**
-     * Adds downloads for the editions within the retention period that are not there yet. With
-     * [viaService] (app in the foreground) through the download service; otherwise directly on the
-     * download manager, which needs no service start (call on the main thread).
+     * Adds downloads for the editions within the retention period that are not there yet, except
+     * those the user deleted; failed ones are tried again. With [viaService] (app in the
+     * foreground) through the download service; otherwise directly on the download manager, which
+     * needs no service start (call on the main thread).
      */
     fun autoAdd(context: Context, editions: List<Edition>, viaService: Boolean): Int {
         val cutoff = OffsetDateTime.now().minusHours(Settings(context).retentionHours.toLong())
-        val have = all(context).keys
-        val missing = editions.filter { !it.live && it.date.isAfter(cutoff) && it.id !in have }
+        val have = all(context).filterValues { it.state != Download.STATE_FAILED }.keys
+        val missing = AutoDownloadRules.missing(editions, cutoff, have, removed(context))
         missing.forEach { e ->
-            if (viaService) start(context, e)
+            if (viaService) add(context, e)
             else {
                 Subtitles.save(context, e.id)
                 manager(context).addDownload(request(context, e))
@@ -194,7 +214,9 @@ object Downloads {
         wm.enqueueUniquePeriodicWork("auto-download", ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
+    /** Deletes a download for the user; automatic downloads do not fetch it again. */
     fun remove(context: Context, id: String) {
+        removedPrefs(context).edit { putLong(id, System.currentTimeMillis()) }
         Subtitles.delete(context, id)
         DownloadService.sendRemoveDownload(
             context,
