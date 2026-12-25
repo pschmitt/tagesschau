@@ -461,8 +461,11 @@ private fun MainScreen(activity: MainActivity) {
                 c.prepare()
                 c.seekToDefaultPosition()
             } else {
-                val start = if (settings.preferLive || l.live == null) 0 else 1
-                c.setMediaItems(l.all.map { Playlist.item(activity, it) }, start, 0)
+                val wanted = if (settings.preferLive || l.live == null) 0 else 1
+                val start = wanted.coerceAtMost(l.all.size - 1)
+                // Where it was left: starting at 0 would also overwrite the remembered position.
+                val resume = Positions.resumeAt(activity, l.all[start].date.toString())
+                c.setMediaItems(l.all.map { Playlist.item(activity, it) }, start, resume)
                 c.prepare()
             }
             when (settings.autoPlay) {
