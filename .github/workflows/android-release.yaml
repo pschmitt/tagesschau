@@ -20,6 +20,8 @@ jobs:
       project-directory: android
       # The persistent key (CI_KEYSTORE_* secrets, also in rbw), so updates keep the signature.
       enable-release-signing: true
+      # Fails before anything is published unless the APK has this commit's versionCode.
+      gradle-release-task: assembleRelease checkReleaseVersionCode
       release-apk-paths: app/build/outputs/apk/release/app-release.apk
       debug-apk-paths: app/build/outputs/apk/debug/app-debug.apk
       verify-git-revision: false

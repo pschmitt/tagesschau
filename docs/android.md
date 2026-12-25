@@ -163,6 +163,8 @@ while another app is in front or the screen is off, Android needs the app's
 ## Self-update
 
 Every change to `android/` on `main` rebuilds the rolling `latest` prerelease.
+Its version code is the number of commits (`android/scripts/version-code.sh`),
+so F-Droid clients see every build as an update.
 The app checks it twice a day (and on Settings, Nach Updates suchen): when the
 release's commit is ahead of the installed one, it downloads the APK and checks
 it against `SHA256SUMS`, the package name and the signing key.

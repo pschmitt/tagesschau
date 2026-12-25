@@ -21,10 +21,21 @@ val buildDate =
         .orElse(Instant.now().toString())
         .get()
 
+// Counts commits (scripts/version-code.sh), so that every build updates the one before it. Without
+// the full git history it is 2, which checkReleaseVersionCode refuses: never publish that.
 val configuredVersionCode =
     providers
         .gradleProperty("versionCode")
-        .orElse("2")
+        .orElse(
+            providers
+                .exec {
+                    commandLine(rootProject.file("scripts/version-code.sh").path)
+                    isIgnoreExitValue = true
+                }
+                .standardOutput
+                .asText
+                .map { it.trim().ifEmpty { "2" } }
+        )
         .map { value ->
             value.toIntOrNull()?.takeIf { it > 0 }
                 ?: error("versionCode must be a positive integer")
@@ -132,6 +143,15 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.sentry.android)
+}
+
+// Reads the versionCode back from the built release APK; the release workflows run it.
+tasks.register<Exec>("checkReleaseVersionCode") {
+    dependsOn("assembleRelease")
+    commandLine(
+        rootProject.file("scripts/check-apk-version.sh").path,
+        layout.buildDirectory.file("outputs/apk/release/app-release.apk").get().asFile.path,
+    )
 }
 
 // Upload R8 mappings when CI supplies its Sentry token. Keep plugin instrumentation and telemetry

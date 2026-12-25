@@ -18,7 +18,9 @@ local_dist := env_var_or_default("TAGESSCHAU_ANDROID_DIST_DIR", "./dist")
 default_abi := ""
 
 source_commit := `git rev-parse HEAD`
-gradle_extra_props := "-PtagesschauCommit=" + source_commit
+# Counted here: the remote copy has no git history.
+version_code := `scripts/version-code.sh`
+gradle_extra_props := "-PtagesschauCommit=" + source_commit + " -PversionCode=" + version_code
 
 # Release builds (and, with the shared recipes' opt-in, debug builds) are signed with the persistent
 # key from rbw, so in-app self-updates and CI builds share one signature.

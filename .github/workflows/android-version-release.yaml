@@ -15,6 +15,8 @@ jobs:
       artifact-label: tagesschau-android
       project-directory: android
       enable-release-signing: true
+      # Fails before anything is published unless the APK has this commit's versionCode.
+      gradle-release-task: assembleRelease checkReleaseVersionCode
       release-apk-paths: app/build/outputs/apk/release/app-release.apk
       verify-git-revision: false
       compute-version-name: true
