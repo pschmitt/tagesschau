@@ -13,7 +13,7 @@ junit = "4.13.2"
 kotlin = "2.5.0"
 media3 = "1.11.2"
 sentry = "8.69.1"
-sentry-gradle-plugin = "6.29.0"
+sentry-gradle-plugin = "6.30.0"
 # Silent self-update through Shizuku, as in stricknani.
 shizuku = "13.1.5"
 
